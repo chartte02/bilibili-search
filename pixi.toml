@@ -1,0 +1,11 @@
+[workspace]
+name = "bilibili-search"
+version = "0.1.0"
+description = "Bilibili 视频搜索与智能推荐技能"
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64", "osx-arm64"]
+
+[tasks]
+
+[dependencies]
+python = "3.11.*"

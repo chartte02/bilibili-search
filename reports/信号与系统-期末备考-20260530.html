@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>信号与系统 · 期末备考</title>
+<style>
+:root {
+  --bg: #f5f5f7;
+  --card: #ffffff;
+  --text: #1d1d1f;
+  --muted: #6e6e73;
+  --accent: #0071e3;
+  --red: #ff3b30;
+  --orange: #ff9500;
+  --purple: #af52de;
+  --green: #34c759;
+  --yellow: #ffcc00;
+  --border: #d2d2d7;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height:100vh; line-height:1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.nav {
+  position:sticky; top:0; z-index:100;
+  background: rgba(245,245,247,0.85);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 24px; height:52px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.nav .logo { font-size:18px; font-weight:700; letter-spacing:-0.3px; color:var(--text); }
+.nav .nav-tabs { display:flex; gap:8px; }
+.nav .nav-tab {
+  padding:6px 16px; border-radius:20px; font-size:13px; font-weight:500;
+  background:transparent; border:none; cursor:pointer; color:var(--muted);
+  transition: all .2s;
+}
+.nav .nav-tab:hover { color:var(--text); background:rgba(0,0,0,0.04); }
+.nav .nav-tab.active { color:var(--accent); background:rgba(0,113,227,0.08); }
+.nav .badge { background:var(--red); color:#fff; font-size:11px; font-weight:600; padding:1px 6px; border-radius:10px; margin-left:4px; }
+
+.container { max-width:1200px; margin:0 auto; padding:32px 24px; }
+
+.hero { text-align:center; padding:40px 0 32px; }
+.hero .emoji { font-size:48px; margin-bottom:8px; }
+.hero h1 { font-size:36px; font-weight:800; letter-spacing:-0.5px; margin-bottom:6px; }
+.hero .subtitle { color:var(--muted); font-size:16px; }
+
+.stats-bar {
+  display:flex; gap:40px; justify-content:center;
+  padding:24px 0; border-bottom:1px solid var(--border);
+}
+.stat { text-align:center; }
+.stat .num { font-size:36px; font-weight:800; letter-spacing:-1px; }
+.stat .num.accent { color:var(--accent); }
+.stat .num.red { color:var(--red); }
+.stat .label { font-size:13px; color:var(--muted); margin-top:2px; }
+
+.section { margin-top:40px; }
+.section-header {
+  display:flex; align-items:baseline; gap:12px; margin-bottom:20px;
+}
+.section-header h2 { font-size:24px; font-weight:700; letter-spacing:-0.3px; }
+.section-header .count { color:var(--muted); font-size:15px; }
+
+/* ── 视频列表 ── */
+.video-grid { display:flex; flex-direction:column; gap:14px; max-width:900px; margin:0 auto; }
+.video-card {
+  background:var(--card); border-radius:var(--radius);
+  padding:20px 24px; box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  transition: all .2s ease;
+  display:flex; gap:18px; align-items:flex-start;
+}
+.video-card:hover { box-shadow:var(--shadow-md); transform:translateY(-1px); }
+.video-card.favorited { border-color:var(--yellow); box-shadow:0 0 0 2px rgba(255,204,0,0.15); }
+
+.card-left {
+  display:flex; flex-direction:column; align-items:center;
+  gap:6px; flex-shrink:0; width:48px;
+}
+.rank-badge {
+  width:32px; height:32px; border-radius:8px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:700; color:#fff;
+}
+.rank-1 { background:var(--red); }
+.rank-2 { background:var(--orange); }
+.rank-3 { background:var(--purple); }
+.rank-n { background:#a1a1a6; }
+.score-num { font-size:13px; font-weight:700; color:var(--accent); }
+
+.card-body { flex:1; min-width:0; }
+.card-body .title-link {
+  text-decoration:none; color:var(--text);
+  font-size:15px; font-weight:600;
+  display:block; margin-bottom:6px; line-height:1.3;
+}
+.card-body .title-link:hover { color:var(--accent); }
+.card-body .meta { display:flex; gap:12px; font-size:12px; color:var(--muted); flex-wrap:wrap; margin-bottom:6px; }
+.card-body .tags { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+.tag {
+  padding:2px 8px; border-radius:14px; font-size:11px; font-weight:500;
+  background:#f5f5f7; color:var(--muted);
+}
+.tag.hot { background:#fff2f2; color:var(--red); }
+.tag.green { background:#e8f8ed; color:var(--green); }
+.tag.blue { background:#f0edff; color:var(--purple); }
+
+.card-body .summary {
+  font-size:12px; color:var(--muted);
+  background:#f9f9fb; border-radius:8px;
+  padding:8px 12px; line-height:1.5;
+}
+
+.card-right { display:flex; align-items:flex-start; flex-shrink:0; padding-top:2px; }
+.fav-btn {
+  width:36px; height:36px; border-radius:50%;
+  border:none; background:transparent; cursor:pointer;
+  font-size:22px; color:#c7c7cc; transition: all .2s;
+  display:flex; align-items:center; justify-content:center;
+}
+.fav-btn:hover { color:var(--yellow); background:rgba(0,0,0,0.03); transform:scale(1.15); }
+.fav-btn.saved { color:var(--yellow); animation: pop .3s ease; }
+@keyframes pop {
+  0% { transform:scale(1); } 50% { transform:scale(1.45); } 100% { transform:scale(1); }
+}
+
+/* ── 学习路径 ── */
+.path-list { display:flex; flex-direction:column; gap:12px; max-width:900px; margin:0 auto; }
+.path-card {
+  background:var(--card); border-radius:var(--radius);
+  padding:20px 24px; box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  border-left:4px solid var(--accent);
+  transition: all .2s;
+}
+.path-card:hover { box-shadow:var(--shadow-md); }
+.path-card.hard { border-left-color:var(--red); }
+.path-card.easy { border-left-color:var(--green); }
+.path-card h4 { font-size:15px; font-weight:600; margin-bottom:4px; }
+.path-card .path-steps { font-size:13px; color:var(--muted); line-height:1.7; }
+.path-card .path-time {
+  display:inline-block; padding:2px 10px; border-radius:12px;
+  font-size:12px; font-weight:600; margin-top:6px;
+  background:rgba(0,113,227,0.08); color:var(--accent);
+}
+
+/* ── 收藏列表 ── */
+.fav-panel { max-width:700px; margin:0 auto; }
+.fav-empty {
+  text-align:center; color:var(--muted); padding:40px;
+  background:var(--card); border-radius:var(--radius);
+  border:1px dashed var(--border);
+}
+.fav-empty .big-emoji { font-size:40px; margin-bottom:8px; }
+.fav-empty p { font-size:14px; margin-top:4px; }
+
+.fav-item {
+  display:flex; align-items:center; gap:12px;
+  padding:14px 20px; background:var(--card); border-radius:var(--radius-sm);
+  border:1px solid var(--border); margin-bottom:8px;
+}
+.fav-item .fav-index { font-weight:700; font-size:12px; color:var(--muted); width:24px; flex-shrink:0; }
+.fav-item .fav-info { flex:1; min-width:0; }
+.fav-item .fav-title {
+  font-size:14px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.fav-item .fav-meta { font-size:12px; color:var(--muted); }
+.fav-item .fav-remove {
+  background:none; border:none; color:var(--muted); cursor:pointer;
+  font-size:18px; padding:4px 8px; border-radius:4px; flex-shrink:0;
+  transition: all .15s;
+}
+.fav-item .fav-remove:hover { color:var(--red); background:rgba(255,59,48,0.06); }
+
+.export-bar {
+  display:flex; gap:10px; align-items:center; margin-top:16px;
+  padding:16px; background:rgba(0,113,227,0.06); border-radius:var(--radius-sm);
+}
+.export-bar .hint { font-size:13px; color:var(--accent); flex:1; line-height:1.5; }
+.btn {
+  padding:8px 18px; border-radius:20px; font-size:13px; font-weight:500;
+  border:none; cursor:pointer; transition: all .15s; flex-shrink:0;
+}
+.btn-primary { background:var(--accent); color:#fff; }
+.btn-primary:hover { opacity:0.85; }
+.btn-ghost { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+.btn-ghost:hover { background:rgba(0,113,227,0.06); }
+
+.toast {
+  position:fixed; bottom:32px; left:50%; transform:translateX(-50%);
+  background:var(--text); color:#fff;
+  padding:10px 24px; border-radius:24px; font-size:14px; font-weight:500;
+  opacity:0; transition:opacity .3s; z-index:300;
+  pointer-events:none;
+}
+.toast.show { opacity:1; }
+
+@media (max-width:768px) {
+  .video-card { flex-direction:column; }
+  .card-right { position:absolute; top:16px; right:16px; }
+  .hero h1 { font-size:26px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="logo">📡 信号与系统 · 期末备考</span>
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="videos">推荐视频</button>
+    <button class="nav-tab" data-tab="paths">学习路径</button>
+    <button class="nav-tab" data-tab="favs">
+      我的收藏<span class="badge" id="fav-count-nav">0</span>
+    </button>
+  </div>
+</nav>
+
+<div class="container">
+
+  <div class="hero">
+    <div class="emoji">📡</div>
+    <h1>信号与系统 · 期末备考</h1>
+    <p class="subtitle">从 1000+ 搜索结果中精选，点击 ☆ 收藏 → 回到对话说「同步收藏」写入长期记忆</p>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat"><div class="num accent">10</div><div class="label">推荐视频</div></div>
+    <div class="stat"><div class="num">4</div><div class="label">学习路径</div></div>
+    <div class="stat"><div class="num">1000万+</div><div class="label">覆盖播放量</div></div>
+    <div class="stat"><div class="num red" id="fav-count-stat">0</div><div class="label">已收藏</div></div>
+  </div>
+
+  <!-- 推荐视频 -->
+  <section class="section" id="tab-videos">
+    <div class="section-header">
+      <h2>推荐视频</h2>
+      <span class="count">按综合得分排序 · 点击标题直达 B 站 · 点击 ☆ 收藏</span>
+    </div>
+    <div class="video-grid" id="video-grid"></div>
+  </section>
+
+  <!-- 学习路径 -->
+  <section class="section" id="tab-paths" style="display:none;">
+    <div class="section-header"><h2>学习路径</h2></div>
+    <div class="path-list">
+      <div class="path-card easy">
+        <h4>🏃 路径 A：3 天速成不挂科</h4>
+        <p class="path-steps">Day 1–2：蜂考 12h 系统学习 → Day 3：兔子专业课 2h 题型突击</p>
+        <span class="path-time">约 14 小时</span>
+      </div>
+      <div class="path-card">
+        <h4>🎯 路径 B：一周冲 70+</h4>
+        <p class="path-steps">Day 1–2：蜂考 12h → Day 3–5：吴大正课后题刷题 → Day 6–7：蜂考 4h 总复习</p>
+        <span class="path-time">约 30 小时</span>
+      </div>
+      <div class="path-card hard">
+        <h4>🏆 路径 C：两周冲 90+</h4>
+        <p class="path-steps">Day 1–3：蜂考 12h → Day 4–5：潘老师 14h → Day 6–12：吴大正课后题 → Day 13–14：风中醉风</p>
+        <span class="path-time">约 50 小时</span>
+      </div>
+      <div class="path-card easy">
+        <h4>🔥 路径 D：零基础保命</h4>
+        <p class="path-steps">Day 1–3：潘老师 14h → Day 4–5：蜂考 12h → Day 6：兔子专业课 2h</p>
+        <span class="path-time">约 28 小时</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 我的收藏 -->
+  <section class="section" id="tab-favs" style="display:none;">
+    <div class="section-header">
+      <h2>我的收藏</h2>
+      <span class="count">收藏的视频可以在对话中说「同步收藏」写入 Claude 长期记忆</span>
+    </div>
+    <div class="fav-panel">
+      <div id="fav-list"></div>
+      <div id="export-area"></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const videos = [
+  {
+    bvid:"BV1mMwgeNEHk", rank:1, score:9.2,
+    title:"期末冲刺上大分《信号与系统》12小时系统学习",
+    author:"蜂考", plays:"156万", likes:"1.6万", duration:"12h",
+    summary:"知识点覆盖全面、考点突出，26课时从连续信号到离散系统，每节有例题跟练，期末高分首选",
+    tags:[{t:"知识框架",c:"blue"},{t:"有讲义",c:"green"},{t:"26课时",c:""}],
+    keywords:["期末","系统学习","知识框架","考点突出","例题跟练"]
+  },
+  {
+    bvid:"BV1p34y157eg", rank:2, score:8.8,
+    title:"吴大正第四版 信号与系统 课后题逐题解析",
+    author:"水木观畴", plays:"33万", likes:"4500+", duration:"30h",
+    summary:"129道课后题逐题精讲，覆盖1-5章全部内容，每题步骤拆解清晰，适合和教材配套刷题",
+    tags:[{t:"大量刷题",c:"hot"},{t:"129题逐题讲",c:"green"},{t:"1-5章",c:""}],
+    keywords:["例题","刷题","课后题","逐题解析","教材配套"]
+  },
+  {
+    bvid:"BV1Ah411t7NH", rank:3, score:8.5,
+    title:"2小时信号与系统期末速成 高分必备",
+    author:"兔子专业课", plays:"184万", likes:"3.5万", duration:"2h",
+    summary:"七个考试题型逐个击破，纯应试导向不讲废话，适合考前极限抱佛脚，弹幕好评如潮",
+    tags:[{t:"考前突击",c:"green"},{t:"题型导向",c:""},{t:"7种题型",c:""}],
+    keywords:["考前突击","题型导向","应试","速成","抱佛脚"]
+  },
+  {
+    bvid:"BV1XdwueVEnv", rank:4, score:8.3,
+    title:"完整版《信号与系统》4小时快速突击 不挂科",
+    author:"蜂考", plays:"150万", likes:"4500+", duration:"4h",
+    summary:"浓缩版知识串讲，只讲考点不展开推导，附赠讲义可打印，适合只剩1-2天的紧急情况",
+    tags:[{t:"考前突击",c:"green"},{t:"不挂科",c:""},{t:"附讲义",c:""}],
+    keywords:["考前突击","速成","考点","不挂科","讲义"]
+  },
+  {
+    bvid:"BV1Gy4y137EA", rank:5, score:8.1,
+    title:"《信号与系统》超详细讲解 潘老师",
+    author:"讲信号与系统的潘老师", plays:"43万", likes:"2900+", duration:"14h",
+    summary:"讲解极度细致，从最基本的概念一点点推导，零基础也能跟上，评论区一致好评",
+    tags:[{t:"基础薄弱",c:"blue"},{t:"讲解细致",c:""}],
+    keywords:["基础","详细","零基础","推导","细致"]
+  },
+  {
+    bvid:"BV17r4y1e74i", rank:6, score:8.0,
+    title:"信号与系统考研课程 155集全",
+    author:"风中醉风", plays:"401万", likes:"4.9万", duration:"52h",
+    summary:"B站信号与系统第一课，155集覆盖全部知识点+大量例题，每个视频一个考点，适合查漏补缺",
+    tags:[{t:"冲高分",c:"blue"},{t:"B站第一课",c:""},{t:"155集",c:""}],
+    keywords:["全面","大量例题","考研","查漏补缺","知识点"]
+  },
+  {
+    bvid:"BV1yA411E7LA", rank:7, score:7.8,
+    title:"《信号与系统》速成课 9小时",
+    author:"多多の知识贩卖机", plays:"272万", likes:"6万", duration:"9h",
+    summary:"16个课时浓缩核心考点，手写推导风格亲民，期末和考研打底都适用，6万赞好评",
+    tags:[{t:"速成替代",c:"hot"},{t:"期末+考研",c:""},{t:"16课时",c:""}],
+    keywords:["手写","速成","核心考点","亲民"]
+  },
+  {
+    bvid:"BV1ga411W7j2", rank:8, score:7.5,
+    title:"郭宝龙主讲 信号与系统 200集 含课件",
+    author:"晋程电子通信考研", plays:"66万", likes:"7300+", duration:"36h",
+    summary:"西电国家级精品课，200集按知识点拆分，概念讲解极为清晰，吴大正教材配套使用最佳",
+    tags:[{t:"概念清晰",c:"blue"},{t:"西电名师",c:""},{t:"200集",c:""}],
+    keywords:["概念清晰","国家级","教材配套","知识点拆分"]
+  },
+  {
+    bvid:"BV1g94y1Q76G", rank:9, score:7.3,
+    title:"浙江大学信号与系统 胡浩基老师",
+    author:"胡浩基老师", plays:"254万", likes:"4.3万", duration:"56h",
+    summary:"浙大官方录播，理论推导极其严谨，含配套 MATLAB 代码实操，适合想深入理解的同学",
+    tags:[{t:"深度理论",c:"blue"},{t:"含代码",c:""},{t:"浙大官方",c:""}],
+    keywords:["理论推导","MATLAB","浙大","严谨","深入"]
+  },
+  {
+    bvid:"BV1CZ4y1j7hs", rank:10, score:6.8,
+    title:"祖师爷奥本海姆讲信号与系统 MIT公开课",
+    author:"跟KXX一起搞磕盐", plays:"142万", likes:"6900+", duration:"20h",
+    summary:"英文原版但中文字幕完整，从信号处理的物理直觉出发，适合学完后想从更高视角理解的同学",
+    tags:[{t:"英文原版",c:""},{t:"MIT名师",c:""}],
+    keywords:["MIT","物理直觉","英文","中文字幕","高视角"]
+  }
+];
+
+const STORAGE_KEY = 'bilibili_favs_v3';
+function loadFavs() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch(e) { return []; }
+}
+function saveFavs() { localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites)); }
+
+let favorites = loadFavs();
+
+function renderVideoGrid() {
+  document.getElementById('video-grid').innerHTML = videos.map(v => {
+    const isFav = favorites.some(f => f.bvid === v.bvid);
+    const rankClass = v.rank <= 3 ? `rank-${v.rank}` : 'rank-n';
+    return `
+    <div class="video-card${isFav?' favorited':''}" data-bvid="${v.bvid}">
+      <div class="card-left">
+        <span class="rank-badge ${rankClass}">${v.rank}</span>
+        <span class="score-num">${v.score.toFixed(1)}</span>
+      </div>
+      <div class="card-body">
+        <a class="title-link" href="https://www.bilibili.com/video/${v.bvid}" target="_blank">${v.title}</a>
+        <div class="meta">
+          <span>UP: ${v.author}</span><span>📺 ${v.plays}</span><span>👍 ${v.likes}</span><span>⏱ ${v.duration}</span>
+        </div>
+        <div class="tags">
+          ${v.tags.map(t => `<span class="tag${t.c?' '+t.c:''}">${t.t}</span>`).join('')}
+        </div>
+        <div class="summary">💡 ${v.summary}</div>
+      </div>
+      <div class="card-right">
+        <button class="fav-btn${isFav?' saved':''}" onclick="toggleFav('${v.bvid}', event)"
+          title="${isFav?'已收藏 · 点击取消':'收藏'}">${isFav ? '★' : '☆'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderFavList() {
+  const el = document.getElementById('fav-list');
+  const exportEl = document.getElementById('export-area');
+
+  if (favorites.length === 0) {
+    el.innerHTML = `<div class="fav-empty">
+      <div class="big-emoji">⭐</div><p>还没有收藏任何视频</p>
+      <p style="font-size:12px;margin-top:4px;">回到「推荐视频」标签页，点击视频卡片上的 ☆ 即可收藏</p>
+    </div>`;
+    exportEl.innerHTML = '';
+  } else {
+    el.innerHTML = favorites.map((f, i) => {
+      const v = videos.find(v => v.bvid === f.bvid);
+      return `
+      <div class="fav-item">
+        <span class="fav-index">${i+1}</span>
+        <div class="fav-info">
+          <a class="fav-title" href="https://www.bilibili.com/video/${f.bvid}" target="_blank"
+             style="text-decoration:none;color:inherit;">${f.title}</a>
+          <span class="fav-meta">UP: ${f.author || (v? v.author : '')}</span>
+        </div>
+        <button class="fav-remove" onclick="removeFav('${f.bvid}', event)" title="取消收藏">×</button>
+      </div>`;
+    }).join('');
+
+    // 导出按钮
+    const exportData = favorites.map(f => {
+      const v = videos.find(v => v.bvid === f.bvid);
+      return { bvid: f.bvid, title: f.title, author: f.author || (v? v.author : ''),
+               url: `https://www.bilibili.com/video/${f.bvid}`,
+               keywords: v ? v.keywords : [] };
+    });
+    const jsonStr = JSON.stringify(exportData, null, 2);
+    exportEl.innerHTML = `
+      <div class="export-bar">
+        <span class="hint">💡 回到 Claude Code 对话，粘贴收藏数据并说「同步收藏」，Claude 会写入项目长期记忆。下次打开这个项目时自动读取。</span>
+        <button class="btn btn-primary" onclick="copyExport()">📋 复制收藏数据</button>
+      </div>`;
+    window._exportJson = jsonStr;
+  }
+
+  updateCounts();
+}
+
+function copyExport() {
+  const json = window._exportJson;
+  if (!json) return;
+  navigator.clipboard.writeText(json).then(() => {
+    showToast('已复制！回到 Claude Code 对话中粘贴');
+  }).catch(() => {
+    showToast('复制失败，请手动选中下方 JSON 复制');
+  });
+}
+
+function toggleFav(bvid, event) {
+  event.preventDefault(); event.stopPropagation();
+
+  const idx = favorites.findIndex(f => f.bvid === bvid);
+  if (idx >= 0) {
+    favorites.splice(idx, 1);
+    showToast('已取消收藏');
+  } else {
+    const v = videos.find(v => v.bvid === bvid);
+    if (!v) return;
+    favorites.push({ bvid: v.bvid, title: v.title, author: v.author, savedAt: new Date().toISOString() });
+    const btn = document.querySelector(`.video-card[data-bvid="${bvid}"] .fav-btn`);
+    if (btn) { btn.classList.add('saved'); setTimeout(() => btn.classList.remove('saved'), 300); }
+    showToast('已收藏 ★ — 记得回对话说「同步收藏」写入长期记忆');
+  }
+  saveFavs();
+  renderVideoGrid();
+  renderFavList();
+}
+
+function removeFav(bvid, event) {
+  event.preventDefault(); event.stopPropagation();
+  favorites = favorites.filter(f => f.bvid !== bvid);
+  saveFavs();
+  renderVideoGrid();
+  renderFavList();
+  showToast('已移除');
+}
+
+function updateCounts() {
+  const n = favorites.length;
+  document.getElementById('fav-count-nav').textContent = n;
+  document.getElementById('fav-count-stat').textContent = n;
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Tab
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const target = tab.dataset.tab;
+    document.getElementById('tab-videos').style.display = target==='videos'?'block':'none';
+    document.getElementById('tab-paths').style.display = target==='paths'?'block':'none';
+    document.getElementById('tab-favs').style.display = target==='favs'?'block':'none';
+    if (target === 'favs') renderFavList();
+  });
+});
+
+renderVideoGrid();
+updateCounts();
+</script>
+</body>
+</html>

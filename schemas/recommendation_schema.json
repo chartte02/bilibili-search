@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RecommendationReport",
+  "description": "Bilibili 视频智能推荐报告",
+  "type": "object",
+  "required": ["query", "search_keywords", "total_candidates", "recommendations", "generated_at"],
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "用户原始查询"
+    },
+    "search_keywords": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "搜索使用的关键词列表"
+    },
+    "total_candidates": {
+      "type": "integer",
+      "description": "去重后的候选视频总数"
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rank", "bvid", "title", "score", "url"],
+        "properties": {
+          "rank": {"type": "integer"},
+          "bvid": {"type": "string"},
+          "title": {"type": "string"},
+          "author": {"type": "string"},
+          "duration_seconds": {"type": "integer"},
+          "duration_display": {"type": "string"},
+          "play_count": {"type": "integer"},
+          "like_count": {"type": "integer"},
+          "comment_count": {"type": "integer"},
+          "pubdate": {"type": "integer"},
+          "pubdate_display": {"type": "string"},
+          "tags": {"type": "array", "items": {"type": "string"}},
+          "description": {"type": "string"},
+          "has_subtitle": {"type": "boolean"},
+          "score": {"type": "number"},
+          "breakdown": {
+            "type": "object",
+            "properties": {
+              "relevance": {"type": "number"},
+              "popularity": {"type": "number"},
+              "comment_quality": {"type": "number"},
+              "content_quality": {"type": "number"},
+              "freshness": {"type": "number"},
+              "signal_redundancy": {"type": "number"}
+            }
+          },
+          "why_recommend": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "url": {"type": "string", "format": "uri"},
+          "content_summary": {"type": "object"}
+        }
+      }
+    },
+    "generated_at": {
+      "type": "string",
+      "description": "报告生成时间"
+    }
+  }
+}
