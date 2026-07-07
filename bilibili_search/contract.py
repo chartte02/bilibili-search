@@ -1,11 +1,12 @@
-"""与 bilibili-subtitle 技能的集成契约。
+"""与 bilibili-subtitle 技能的集成契约（Deprecated）。
 
-通过子进程 CLI 调用 bilibili-subtitle 获取深度内容分析。
-若技能不可用则优雅降级。
+新代码请使用 subtitles.py 中的 SubtitleFetcher 直接获取字幕。
+本模块保留子进程调用方式，用于深度 AI 摘要场景。
 """
 
 import json
 import subprocess
+import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -58,7 +59,7 @@ def invoke_subtitle_extraction(
         return SubtitleResult(available=False, error="bilibili-subtitle 未安装")
 
     if output_dir is None:
-        output_dir = Path(f"/tmp/bilibili-search/{bvid}")
+        output_dir = Path(tempfile.gettempdir()) / "bilibili-search" / bvid
     output_dir.mkdir(parents=True, exist_ok=True)
 
     cmd = [

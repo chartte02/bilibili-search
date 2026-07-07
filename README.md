@@ -1,8 +1,15 @@
-# bilibili-search
+# bilibili-search v2
 
 Bilibili 视频搜索与智能推荐 — Claude Code 技能。
 
 根据自然语言描述的学习需求，在 B 站精确搜索、匹配并推荐视频。
+v2 新增：用户画像个性化、兴趣引擎、LLM语义分析、Agent多轮搜索。
+
+## 参考与致谢
+
+本项目的用户画像引擎、兴趣评分策略、Agent多轮搜索循环等设计，
+参考了 [xiaoyaya191/bilibili_learning_bot](https://github.com/xiaoyaya191/bilibili_learning_bot)
+（v3.0.1, MIT License）的优秀架构——一个能让 AI 替你管 B 站的全功能学习机器人。
 
 ## 安装
 
@@ -15,7 +22,8 @@ bash install.sh
 
 - Python 3.11+
 - pixi 包管理器
-- 零外部 Python 依赖（纯标准库）
+- openai >= 1.0.0（可选，LLM语义分析）
+- httpx >= 0.27.0
 
 ## 使用
 
@@ -32,11 +40,33 @@ pixi run python -m bilibili_search info BV1xx411c7mD
 # 获取评论
 pixi run python -m bilibili_search comments BV1xx411c7mD
 
-# 智能推荐
+# 智能推荐（v1兼容）
 pixi run python -m bilibili_search recommend "高数期末考试复习" \
   --keywords "高等数学 期末,高数 例题 讲解" \
   --max-results 10 --json
+
+# 🆕 个性化推荐（v2，启用用户画像 + LLM语义）
+pixi run python -m bilibili_search recommend "Agent开发教程" \
+  --profile --use-llm --json
+
+# 🆕 Agent 多轮搜索（v2）
+pixi run python -m bilibili_search agent-search "系统学习推荐系统和多Agent协作"
+
+# 🆕 查看用户画像（v2）
+pixi run python -m bilibili_search profile
 ```
+
+## v2 新能力
+
+| 能力 | 说明 |
+|------|------|
+| 🧠 **用户画像** | 自动积累兴趣信号 + 指数衰减，持久化到 `~/.claude/bilibili_profile.json` |
+| 🎯 **兴趣评分** | 4策略增强：精确匹配 + 同义词 + 探索加成 + 排除惩罚 |
+| 📝 **同义词匹配** | 80+组中英文同义词（"高数"↔"高等数学"↔"advanced math"） |
+| 🤖 **LLM语义分析** | 评论情感分析 + 内容质量评估 + 查询分解（需 OpenAI API Key） |
+| 🔁 **Agent多轮搜索** | 复杂需求自动拆解→多轮搜索→跨轮去重汇总 |
+| 📺 **字幕鲁棒获取** | 412风控自动回退链（player/wbi/v2 → player/v2 → AI字幕检测） |
+| 📊 **8维评分** | 新增 interest_match + semantic_relevance 维度，分区自适应流行度权重 |
 
 ## 可选：深度内容分析
 
@@ -46,33 +76,35 @@ pixi run python -m bilibili_search recommend "高数期末考试复习" \
 
 ```
 bilibili-search/
-├── SKILL.md              # Claude Code 技能定义
+├── SKILL.md                 # Claude Code 技能定义
 ├── README.md
-├── pixi.toml             # Pixi 环境
+├── pixi.toml                # Pixi 环境
 ├── pyproject.toml
 ├── install.sh
 ├── bilibili_search/
-│   ├── __init__.py
-│   ├── __main__.py       # CLI 入口
-│   ├── wbi_sign.py       # WBI 签名
-│   ├── search.py         # 搜索 API
-│   ├── video_info.py     # 视频信息 API
-│   ├── comments.py       # 评论 API
-│   ├── ranker.py         # 排序引擎
-│   ├── recommend.py      # 推荐编排
-│   ├── contract.py       # bilibili-subtitle 集成
-│   ├── errors.py         # 错误分类
-│   └── cache.py          # 缓存
+│   ├── __init__.py          # v2.0.0
+│   ├── __main__.py          # CLI 入口（6个子命令）
+│   ├── wbi_sign.py          # WBI 签名
+│   ├── search.py            # 搜索 API（含同义词扩展）
+│   ├── video_info.py        # 视频信息 API（412字幕回退）
+│   ├── comments.py          # 评论 API（LLM语义增强）
+│   ├── ranker.py            # 8维评分引擎
+│   ├── recommend.py         # 推荐编排器
+│   ├── contract.py          # bilibili-subtitle 集成
+│   ├── subtitles.py         # 🆕 字幕获取（412回退链）
+│   ├── profile.py           # 🆕 用户画像引擎
+│   ├── interest_engine.py   # 🆕 4策略兴趣评分
+│   ├── llm_service.py       # 🆕 LLM统一接口
+│   ├── agent_loop.py        # 🆕 Agent多轮搜索
+│   ├── synonym_dict.py      # 🆕 同义词映射表
+│   ├── errors.py            # 错误分类
+│   └── cache.py             # 缓存
 ├── references/
 │   ├── api.md
 │   └── wbi.md
 ├── schemas/
 │   └── recommendation_schema.json
-├── tests/
-├── docs/
-│   └── optimization-plan.md  # 优化方案
-└── reports/
-    └── 信号与系统-期末备考-20260530.html  # 示例 HTML 面板
+└── tests/
 ```
 
 ## 技能触发
@@ -91,9 +123,10 @@ bilibili-search/
 | 数据层 | 来源 | 说明 |
 |--------|------|------|
 | 视频元数据 | B站搜索/信息 API | 标题、简介、标签、时长、分区、播放量、点赞、投币、收藏、分享、发布时间 |
-| 字幕文本 | BBDown + bilibili-subtitle | 人工字幕、AI 生成字幕、ASR 语音转文字 |
-| 观众反馈 | 评论 API | 评论文本、点赞数、回复数 |
-| UP 主信息 | 视频信息 API | UP 主名称、粉丝数 |
+| 字幕文本 | 直取或 bilibili-subtitle | 人工字幕、AI 生成字幕、412风控自动回退 |
+| 观众反馈 | 评论 API | 评论文本、点赞数、回复数、LLM语义情感 |
+| UP 主信息 | 视频信息 API | UP 主名称、UID |
+| 用户画像 | 本地 JSON | 兴趣权重、搜索历史、收藏视频（跨会话持久化） |
 
 ### ❌ 当前无法获取的
 
@@ -104,48 +137,4 @@ bilibili-search/
 | 视频帧级分析 | 无帧抽取 + 多模态理解能力 |
 | UP 主历史内容 | 无法跨视频做 UP 主的内容风格一致性分析 |
 
-**核心局限**：目前只能分析视频的**语言层**（人说的话 + 观众反馈），无法分析**视觉层**（黑板上写了什么、PPT 长什么样）。对于数学/工程类课程，板书和图表往往承载了关键的推导过程，这是当前推荐系统无法获取的信息。
-
-### 对推荐准确度的影响
-
-- 对于以口头讲解为主的课程（文史哲、编程教学），字幕分析已经足够
-- 对于依赖板书/图示的课程（数理化、电路、信号与系统），缺少视觉层意味着无法评估板书质量和图示清晰度
-- 当前推荐评分主要依赖元数据信号（播放量、点赞、评论关键词），内容层面的判断仍需要用户自己点进去看
-
-## 未来扩展计划
-
-### 📋 短期（可近期实现）
-
-| 功能 | 描述 | 复杂度 |
-|------|------|--------|
-| 弹幕分析 | 接入弹幕 API，解析 Protobuf，分析弹幕情感和知识密度 | 低 |
-| 搜索结果二次过滤 | 对低播放量/低质量结果自动过滤，提升推荐精度 | 低 |
-| 按分区筛选 | 支持按 B 站内容分区（知识、科技、公开课等）筛选 | 低 |
-| CLI 结果导出 | `--output html` 直接生成 HTML 面板报告 | 低 |
-
-### 🎯 中期（需要一定开发）
-
-| 功能 | 描述 | 复杂度 |
-|------|------|--------|
-| 用户风格记忆持久化 | 将 HTML 面板中的 localStorage 收藏数据同步到 Claude 的 memory 系统 | 中 |
-| 跨会话收藏同步 | 不同科目/时间的收藏统一管理，支持导出/导入 | 中 |
-| 视频内容大纲生成 | 从字幕 + 章节信息自动生成知识点大纲和时间戳索引 | 中 |
-| 相似视频推荐 | 基于标签和弹幕构建视频内容向量，做相似推荐 | 中 |
-
-### 🚀 长期（需要更多基础设施）
-
-| 功能 | 描述 | 复杂度 |
-|------|------|--------|
-| 视频帧抽取 + 多模态分析 | 关键帧截图 → Claude Vision 分析画面内容（板书质量、图表清晰度、PPT 设计） | 高 |
-| 知识点图谱构建 | 从多个视频字幕中提取知识点，构建课程知识图谱 | 高 |
-| 学习进度追踪 | 记录用户学习进度，推荐下一个知识点 | 高 |
-| 跨平台内容聚合 | 同时搜索 B 站、慕课、YouTube，跨平台推荐 | 高 |
-
-## 技能触发
-
-在 Claude Code 对话中，当用户表达以下需求时自动触发：
-- "在B站搜一下..."
-- "帮我找B站上..."
-- "B站有没有讲..."
-- "视频推荐..."
-- "备考找视频..."
+**核心局限**：目前只能分析视频的**语言层**（人说的话 + 观众反馈），无法分析**视觉层**。对于数学/工程类课程，板书和图表往往承载了关键的推导过程。

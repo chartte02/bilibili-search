@@ -49,6 +49,7 @@ class VideoDetail:
     tags: list[str] = field(default_factory=list)
     pages: list[VideoPage] = field(default_factory=list)
     subtitle: SubtitleAvailability = field(default_factory=SubtitleAvailability)
+    subtitle_text: str | None = None   # 缓存字幕文本内容
 
 
 class VideoInfoClient:
@@ -133,6 +134,25 @@ class VideoInfoClient:
             except BilibiliSearchError:
                 continue
         return results
+
+    def fetch_subtitle_text(self, bvid: str, aid: int, cid: int) -> str | None:
+        """获取视频字幕文本（使用 SubtitleFetcher，支持 412 回退）。
+
+        Args:
+            bvid: BV 号
+            aid: 视频 avid
+            cid: 分 P cid
+
+        Returns:
+            字幕纯文本，无字幕返回 None
+        """
+        try:
+            from .subtitles import SubtitleFetcher
+            fetcher = SubtitleFetcher(self._signer)
+            result = fetcher.fetch_and_download(aid, cid, bvid)
+            return result.transcript_text if result.available else None
+        except Exception:
+            return None
 
     def _get_subtitle_info(self, aid: str, cid: int) -> SubtitleAvailability:
         """通过 Player API 检测字幕可用性。"""

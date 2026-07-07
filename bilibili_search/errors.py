@@ -85,6 +85,40 @@ E501 = ErrorInfo(
     hint="将跳过深度内容分析，使用元数据维度评分。安装方法见 https://github.com/HamsteRider-m/bilibili-subtitle",
 )
 
+# ─── LLM 相关 ───
+
+E104 = ErrorInfo(
+    code="E104",
+    level=ErrorLevel.RECOVERABLE,
+    message="LLM 服务不可用",
+    hint="检查 OPENAI_API_KEY 环境变量或 --api-key 参数，无 LLM 时将使用常规评分",
+)
+
+E105 = ErrorInfo(
+    code="E105",
+    level=ErrorLevel.RECOVERABLE,
+    message="LLM API 调用失败",
+    hint="将自动重试（最多 3 次），失败后降级到浅层分析",
+)
+
+# ─── 同义词相关 ───
+
+E106 = ErrorInfo(
+    code="E106",
+    level=ErrorLevel.WARNING,
+    message="同义词扩展失败",
+    hint="将使用原始关键词继续搜索",
+)
+
+# ─── Agent 相关 ───
+
+E601 = ErrorInfo(
+    code="E601",
+    level=ErrorLevel.RECOVERABLE,
+    message="Agent 搜索循环中断",
+    hint="将返回已完成的搜索轮次结果",
+)
+
 # ─── 通用错误 ───
 
 E901 = ErrorInfo(

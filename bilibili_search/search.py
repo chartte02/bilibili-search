@@ -14,13 +14,14 @@ class VideoCard:
     aid: int
     title: str
     author: str
-    play_count: int
-    danmaku_count: int
-    duration: str          # "mm:ss" 或 "hh:mm:ss"
-    pubdate: int           # Unix 时间戳
+    mid: int = 0            # UP 主 UID
+    play_count: int = 0
+    danmaku_count: int = 0
+    duration: str = ""       # "mm:ss" 或 "hh:mm:ss"
+    pubdate: int = 0         # Unix 时间戳
     description: str = ""
     pic_url: str = ""
-    tag: str = ""          # 逗号分隔的标签
+    tag: str = ""            # 逗号分隔的标签
 
 
 @dataclass
@@ -83,6 +84,7 @@ class SearchClient:
                 aid=item.get("aid", 0),
                 title=_clean_html(item.get("title", "")),
                 author=item.get("author", ""),
+                mid=item.get("mid", 0),
                 play_count=item.get("play", 0),
                 danmaku_count=item.get("video_review", 0),
                 duration=item.get("duration", "00:00"),

@@ -1,7 +1,6 @@
 """Bilibili 评论 API 客户端。
 
-获取视频评论并进行浅层关键词分析。
-深度语义分析由 Claude（LLM）完成。
+获取视频评论并进行浅层关键词分析和 LLM 语义分析。
 """
 
 from dataclasses import dataclass, field
@@ -33,11 +32,15 @@ class CommentResult:
 
 @dataclass
 class CommentAnalysis:
-    """评论浅层分析结果。"""
+    """评论分析结果。"""
     positive_ratio: float = 0.0
     mention_keywords: dict[str, int] = field(default_factory=dict)
     representative_comments: list[str] = field(default_factory=list)
     quality_indicators: dict = field(default_factory=dict)
+    # LLM 语义分析字段（有 LLM 时填充）
+    sentiment_scores: dict[str, str] = field(default_factory=dict)  # rpid -> positive|negative|neutral
+    semantic_relevance: float = 0.0  # 评论整体与查询的语义相关度 (0.0-1.0)
+    llm_analysis_available: bool = False
 
 
 class CommentClient:
@@ -175,3 +178,54 @@ class CommentClient:
                 "high_engagement_ratio": positive_count / total_count if total_count else 0,
             },
         )
+
+    def analyze_semantic(
+        self,
+        comments: list[Comment],
+        query_context: str,
+        llm_service=None,
+    ) -> CommentAnalysis:
+        """使用 LLM 进行评论语义分析，失败时回退到浅层关键词分析。
+
+        Args:
+            comments: 评论列表
+            query_context: 用户查询上下文
+            llm_service: LLMService 实例（可选）
+
+        Returns:
+            CommentAnalysis（含语义分析结果或降级结果）
+        """
+        # 先做浅层分析作为基线
+        base = self.analyze(comments, [query_context])
+
+        if llm_service is None or not llm_service.available:
+            return base
+
+        # 尝试 LLM 语义分析
+        try:
+            comment_texts = [c.content for c in comments if c.content]
+            if not comment_texts:
+                return base
+
+            sentiments = llm_service.analyze_comment_sentiment(
+                comment_texts, query_context
+            )
+
+            if sentiments:
+                sentiment_scores: dict[str, str] = {}
+                avg_relevance = 0.0
+                for i, s in enumerate(sentiments):
+                    if i < len(comments):
+                        sentiment_scores[str(comments[i].rpid)] = s.sentiment
+                    avg_relevance += s.relevance
+
+                if sentiments:
+                    avg_relevance /= len(sentiments)
+
+                base.sentiment_scores = sentiment_scores
+                base.semantic_relevance = round(avg_relevance, 2)
+                base.llm_analysis_available = True
+        except Exception:
+            pass  # 降级到浅层分析结果
+
+        return base

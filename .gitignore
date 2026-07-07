@@ -5,3 +5,10 @@ __pycache__/
 dist/
 build/
 .DS_Store
+reports/
+temp_pdf_text/
+temp_*.txt
+temp_*.png
+temp_*.docx
+.history/
+.claude/

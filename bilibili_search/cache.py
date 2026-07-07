@@ -45,6 +45,22 @@ class FileCache:
         data[key] = {"value": value, "ts": int(time.time())}
         self._write(data)
 
+    def get_json(self, key: str, ttl_seconds: int = 86400) -> dict | list | None:
+        """获取 JSON 可序列化的缓存值，支持 dict/list 等复杂类型。"""
+        data = self._read()
+        entry = data.get(key)
+        if entry is None:
+            return None
+        if time.time() - entry.get("ts", 0) > ttl_seconds:
+            return None
+        return entry.get("value")
+
+    def set_json(self, key: str, value: dict | list) -> None:
+        """写入 JSON 可序列化的缓存值（支持 dict/list 等复杂类型）。"""
+        data = self._read()
+        data[key] = {"value": value, "ts": int(time.time())}
+        self._write(data)
+
     def clear(self) -> None:
         """清空所有缓存。"""
         if self._file.exists():
